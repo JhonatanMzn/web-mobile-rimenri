@@ -1,8 +1,9 @@
-import { ActivityIndicator, Alert, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ActivityIndicator, Alert } from 'react-native';
 import { LoginForm } from '../components/LoginForm';
 import { VerificationForm } from '../components/VerificationForm';
 import { WelcomeScreen } from '../components/WelcomeScreen';
-import { authStyles } from '../constants/styles';
+import { Colors } from '../constants/colors';
 import { useAuth } from '../hooks/useAuth';
 
 /**
@@ -26,9 +27,14 @@ export default function AuthScreen() {
   // Mostrar indicador de carga mientras verifica el estado de autenticación
   if (isLoading) {
     return (
-      <View style={[authStyles.container, { justifyContent: 'center' }]}>
-        <ActivityIndicator size="large" color="#007AFF" />
-      </View>
+      <LinearGradient
+        colors={[Colors.gradientStart, Colors.gradientEnd]}
+        style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+      >
+        <ActivityIndicator size="large" color={Colors.link} />
+      </LinearGradient>
     );
   }
 
@@ -47,7 +53,7 @@ export default function AuthScreen() {
             await handleConfirmSignUp(data);
             Alert.alert('Éxito', 'Cuenta verificada. Ahora puedes iniciar sesión');
           } catch (error: any) {
-            // El error ya se maneja en VerificationForm
+            // Error manejado en VerificationForm
           }
         }}
         onBack={() => setNeedsVerification(false)}

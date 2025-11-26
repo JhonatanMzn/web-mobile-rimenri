@@ -79,27 +79,20 @@ export class AuthService {
     const { email, password } = credentials;
 
     try {
-      console.log('Intentando iniciar sesión con email:', email);
-      
       const result = await signIn({
         username: email,
         password,
       });
 
-      console.log('Resultado de signIn:', JSON.stringify(result, null, 2));
-
       // Verificar si la sesión está completa
       if (result.isSignedIn) {
-        console.log('Sesión iniciada, obteniendo usuario actual...');
         const currentUser = await getCurrentUser();
-        console.log('Usuario actual obtenido exitosamente');
         return currentUser;
       }
 
       // Si hay un siguiente paso (como MFA, cambio de contraseña, etc.)
       if (result.nextStep) {
         const nextStepType = result.nextStep.signInStep;
-        console.log('Siguiente paso requerido:', nextStepType);
         
         if (nextStepType === 'CONFIRM_SIGN_IN_WITH_SMS_CODE' ||
             nextStepType === 'CONFIRM_SIGN_IN_WITH_TOTP_CODE') {
@@ -111,34 +104,8 @@ export class AuthService {
         }
       }
 
-      console.warn('signIn result no tiene isSignedIn ni nextStep claro:', result);
       throw new Error('No se pudo completar el inicio de sesión');
     } catch (error: any) {
-      // Log detallado del error para depuración
-      console.error('Error completo en signIn:');
-      console.error('- name:', error?.name);
-      console.error('- message:', error?.message);
-      console.error('- code:', error?.code);
-      console.error('- underlyingError:', error?.underlyingError);
-      console.error('- recoverySuggestion:', error?.recoverySuggestion);
-      console.error('- errorType:', error?.errorType);
-      console.error('- cause:', error?.cause);
-      console.error('- toString:', error?.toString ? error.toString() : 'N/A');
-      console.error('- stack:', error?.stack);
-      console.error('- Error completo:', error);
-      
-      // Intentar acceder a propiedades específicas de AuthError de Amplify
-      if (error?.underlyingError) {
-        console.error('Underlying error:', error.underlyingError);
-        if (error.underlyingError.name) {
-          console.error('Underlying error name:', error.underlyingError.name);
-        }
-        if (error.underlyingError.message) {
-          console.error('Underlying error message:', error.underlyingError.message);
-        }
-      }
-
-      // Verificar el underlyingError primero (Amplify v6 a menudo envuelve errores aquí)
       const underlyingError = error?.underlyingError;
       const errorName = error?.name || underlyingError?.name || underlyingError?.code;
       const errorCode = error?.code || underlyingError?.code;
@@ -160,41 +127,12 @@ export class AuthService {
         throw new Error('Demasiados intentos. Por favor intenta más tarde.');
       }
 
-      if (errorName === 'AliasExistsException' || errorName === 'AliasExists' || errorCode === 'AliasExistsException') {
-        throw new Error('Ya existe un usuario con este email.');
-      }
-
       if (errorName === 'InvalidPasswordException' || errorName === 'InvalidPassword' || errorCode === 'InvalidPasswordException') {
         throw new Error('La contraseña es incorrecta.');
       }
 
-      // Intentar extraer el mensaje del error de diferentes formas
-      let errorMessage = 'Error desconocido al iniciar sesión';
-      
-      // Intentar obtener el mensaje del underlyingError primero (más probable que tenga info útil)
-      if (underlyingError?.message) {
-        errorMessage = underlyingError.message;
-      } else if (underlyingError?.toString && typeof underlyingError.toString === 'function') {
-        errorMessage = underlyingError.toString();
-      } else if (error?.message) {
-        errorMessage = error.message;
-      } else if (error?.toString && typeof error.toString === 'function') {
-        errorMessage = error.toString();
-      } else if (typeof error === 'string') {
-        errorMessage = error;
-      } else if (error?.cause?.message) {
-        errorMessage = error.cause.message;
-      } else if (error?.recoverySuggestion) {
-        errorMessage = error.recoverySuggestion;
-      }
-
-      // Si el mensaje es "An unknown error has occurred", intentar obtener más info
-      if (errorMessage.includes('unknown error') || errorMessage.includes('An unknown error')) {
-        // Verificar si hay un código de error o más información
-        const errorInfo = errorName || errorCode || underlyingError?.code || 'desconocido';
-        errorMessage = `Error al iniciar sesión (${errorInfo}). Verifica que: 1) Tu cuenta esté verificada 2) Las credenciales sean correctas 3) Tu contraseña tenga al menos 8 caracteres con mayúsculas, minúsculas, números y símbolos.`;
-      }
-
+      // Extraer mensaje de error
+      const errorMessage = underlyingError?.message || error?.message || 'Error al iniciar sesión';
       throw new Error(errorMessage);
     }
   }

@@ -1,0 +1,23 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../dist/amplify",
+    "rootDir": ".",
+    "moduleResolution": "node16",
+    "module": "Node16",
+    "target": "ES2022",
+    "allowImportingTsExtensions": true,
+    "customConditions": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "include": [
+    "**/*.ts",
+    "auth/resource.mts",
+    "backend.ts"
+  ],
+  "exclude": ["node_modules"]   
+}
+

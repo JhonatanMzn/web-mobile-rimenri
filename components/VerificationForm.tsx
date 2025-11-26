@@ -26,7 +26,6 @@ export function VerificationForm({ email, onVerify, onBack }: VerificationFormPr
       setIsLoading(true);
       await onVerify({ email, code: verificationCode });
       setVerificationCode('');
-      // No mostrar alert aquí, se maneja en el componente padre
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Código de verificación inválido');
     } finally {

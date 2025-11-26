@@ -1,11 +1,4 @@
-import { defineAuth, defineBackend } from '@aws-amplify/backend';
+import { defineBackend } from '@aws-amplify/backend';
+import { auth } from './auth/resource.mts';
 
-const backend = defineBackend({
-  auth: defineAuth({
-    loginWith: {
-      email: true,
-    },
-  }),
-});
-
-export default backend;
+export const backend = defineBackend({ auth });

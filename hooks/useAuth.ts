@@ -79,11 +79,7 @@ export function useAuth() {
       setIsAuthenticated(true);
       return { success: true, user: currentUser };
     } catch (error: any) {
-      // Log del error para depuración
-      console.error('Error en handleSignIn:', error);
-      
-      // Si el error tiene un mensaje específico, usarlo; si no, mensaje genérico
-      const errorMessage = error?.message || error?.toString() || 'Error desconocido al iniciar sesión';
+      const errorMessage = error?.message || 'Error al iniciar sesión';
       throw new Error(errorMessage);
     }
   };
